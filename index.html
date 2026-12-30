@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Houdini events planner</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Events"><meta name="theme-color" content="#ff6a2b"><meta name="description" content="Find, save and plan Houdini, games and graphics events.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#181110);--ink:light-dark(#1f1412,#fff3ee);--soft:light-dark(#6a5a55,#c4aea6);--line:light-dark(#e6dcd8,#43322d);--fill:light-dark(#f6f0ee,#2a1e1a);--or:#ff6a2b;--on:#1f1412;--link:light-dark(#b23a06,#ff9a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:100px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:34px;line-height:1.05;letter-spacing:-.02em}h2{font-size:24px;line-height:1.15}h3{font-size:19px;line-height:1.25}
+a{color:var(--link)}img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;min-height:44px;border:0;border-radius:12px;background:var(--fill);padding:9px 16px;font-weight:600;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.pri{background:var(--or);color:var(--on)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+input,select,textarea{width:100%;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;accent-color:#ff6a2b;margin:0;flex:none}
+label{display:grid;gap:4px;font-size:15px;color:var(--soft)}label>*{color:var(--ink)}
+.w{max-width:1160px;margin:auto;padding-inline:16px}.meta{color:var(--soft);font-size:15px}
+header{background:var(--or);color:var(--on);padding:22px 0 18px}
+.find{display:flex;gap:8px;margin-top:14px}.find input{border:0;background:#fff;color:#1f1412}.find button{background:#1f1412;color:#fff;flex:none}
+.find input::placeholder{color:#6a5a55}
+.sx{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:4px 16px}.sx>*{flex:none}
+.co{background:#fff;color:#1f1412;border:2px solid light-dark(#e6dcd8,#fff);width:118px;height:64px;padding:8px 12px;font-size:15px}
+.co img{max-height:38px;max-width:88px;object-fit:contain}.co[aria-pressed=true]{border-color:var(--or);box-shadow:0 0 0 2px var(--or)}
+.mon{margin:30px 0 12px}.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+.card{position:relative}.card .open{all:unset;cursor:pointer;display:block;width:100%}.card .open:focus-visible{outline:3px solid var(--link);outline-offset:4px;border-radius:14px}
+.pic{aspect-ratio:16/9;width:100%;object-fit:cover;border-radius:14px;background:var(--fill)}.nopic{display:grid;place-items:center;background:var(--or);color:var(--on);font-weight:700;font-size:36px}
+.card h3{margin-top:10px}
+.date{position:absolute;left:10px;top:10px;background:#fff;color:#1f1412;border-radius:10px;padding:6px 11px;text-align:center;line-height:1.05;font-weight:700;font-size:14px}.date b{display:block;font-size:22px}
+.heart{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;padding:0;background:#fff}.heart svg{width:24px;fill:none;stroke:#1f1412;stroke-width:2}.heart[aria-pressed=true]{background:var(--or)}.heart[aria-pressed=true] svg{fill:#1f1412}
+.tag{display:inline-block;background:var(--or);color:var(--on);border-radius:7px;padding:2px 9px;font-weight:600;font-size:14px;margin-top:6px}
+.on{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+nav div{display:grid;grid-template-columns:repeat(3,1fr);max-width:480px;margin:auto;padding:6px 10px}
+nav button{background:none;flex-direction:column;gap:1px;font-size:14px;padding:4px;color:var(--soft)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+nav button[aria-current=page]{color:var(--link)}nav button[aria-current=page] svg{fill:var(--or);stroke:var(--on)}
+main{padding-top:18px}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(680px,100%);max-width:100%;max-height:100%}dialog::backdrop{background:#000a}
+#dlg,#fdlg{height:100%;margin:auto}#sdlg{margin:auto auto 0;border-radius:20px 20px 0 0;max-height:88%}
+.hero{position:relative}.hero .pic{border-radius:0}.x{position:absolute;left:12px;top:12px;background:#fff;color:#1f1412}
+.credit{font-size:13px;color:var(--soft);padding:4px 16px 0}
+.body{padding:14px 16px 120px;display:grid;gap:28px}.body>div>h3{margin-bottom:10px}
+.fact{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.fact span{color:var(--soft)}.fact b{font-weight:600}.fact p+p{margin-top:10px}
+.row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.row span:last-child{text-align:right;font-weight:600;flex:none;max-width:60%}
+.vid{width:240px;color:var(--ink);text-decoration:none;font-weight:600;line-height:1.3}.vid div{position:relative;margin-bottom:6px}.vid small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.vid div::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cpath d='M18 14l15 9-15 9z' fill='%231f1412'/%3E%3C/svg%3E")}
+.lk{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}.lk small{display:block;font-weight:400;font-size:14px;color:var(--soft)}.lk::after{content:"";flex:none;width:9px;height:9px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px}
+.note{background:var(--fill);border-radius:12px;padding:12px 14px;font-size:15px}
+.stick{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));margin-top:-100px}
+.pl{border-top:1px solid var(--line);padding:18px 0}.pl .hd{all:unset;cursor:pointer;display:grid;grid-template-columns:116px 1fr;gap:14px;align-items:center;width:100%}.pl .hd:focus-visible{outline:3px solid var(--link)}
+.ck{display:flex;align-items:center;gap:12px;min-height:46px;font-size:16px;color:var(--ink)}.ck:has([data-k]:checked){color:var(--soft);text-decoration:line-through}
+.prog{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;margin:14px 0 6px}.prog i{display:block;height:100%;background:var(--or)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:12px;padding:4px;max-width:420px;margin:14px 0 18px}.seg button{background:none}.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px #0003}
+.steps{display:grid;gap:14px;margin:18px 0;padding:0;list-style:none}.steps li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center}.steps b{width:40px;height:40px;border-radius:50%;background:var(--or);color:var(--on);display:grid;place-items:center}
+.ph figure{width:220px}.ph figure img{width:100%;height:160px;object-fit:cover;border-radius:12px}.ph figure button{width:100%;margin-top:6px}
+.sec{margin-top:32px}.sheet{padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form{display:grid;gap:14px}
+#say{position:fixed;left:16px;right:16px;bottom:92px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;z-index:9}
+</style></head><body>
+<header id="hd"><div class="w"><h1>Find your next event</h1>
+<div class="find"><input id="q" type="search" placeholder="Search event or city" aria-label="Search event or city"><button id="fb">Filters</button></div></div></header>
+<main class="w">
+<section id="v-events"><div class="sx" id="cos" role="group" aria-label="Filter by company"></div><div class="on" id="active"></div><div id="list"></div>
+<div class="sec note"><b>Going to something else?</b><p style="margin:2px 0 10px">Add a local Houdini user group or an older event you’ve been to.</p><button class="pri" data-add>Add your own event</button></div></section>
+<section id="v-plan" hidden></section><section id="v-community" hidden></section>
+<p class="meta" style="margin-top:32px"><span id="sync"></span> Event details checked 28 December 2026. Confirm on the official site before you pay. An independent guide, not affiliated with any event or company. Logos and photos belong to their owners.</p>
+<details class="meta" style="margin-top:14px"><summary style="min-height:44px">Back up or move my plan</summary><p>Your plan is stored in this browser. Save a backup to move it to another device. Photos are not included.</p><div class="on"><button id="backup">Save backup</button></div><label style="margin-top:10px">Restore a backup<input id="restore" type="file" accept=".json,application/json"></label><p id="bmsg" role="status"></p></details>
+</main>
+<nav aria-label="Main"><div>
+<button data-tab="events"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>Explore</button>
+<button data-tab="plan"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span>My plan<span id="n"></span></span></button>
+<button data-tab="community"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H11l-5 4v-4H4z"/></svg>Community</button></div></nav>
+<dialog id="dlg" aria-label="Event details"></dialog>
+<dialog id="sdlg" aria-label="Filters"><div class="sheet"><h2>Filters</h2>
+<label>Company<select id="co"></select></label><label>Topic<select id="ty"></select></label>
+<div class="two"><label>Where<select id="rg"></select></label><label>When<select id="mo"></select></label></div>
+<label class="ck"><input type="checkbox" id="deal">Only show events with a discount</label>
+<div class="two"><button data-clear>Clear all</button><button class="pri" id="show"></button></div></div></dialog>
+<dialog id="fdlg" aria-label="Add an event"><div class="body"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Add an event</h2><button id="fclose">Close</button></div><form id="form">
+<label>Name<input id="f-name" required maxlength="90" placeholder="London Houdini User Group"></label>
+<div class="two"><label>First day<input id="f-start" type="date" required></label><label>Last day<input id="f-end" type="date"></label></div>
+<label>City<input id="f-city" maxlength="60"></label><label>Company<input id="f-co" maxlength="60" placeholder="SideFX"></label>
+<label>Times<input id="f-hours" maxlength="80" placeholder="18:30 to 21:00"></label><label>Web link<input id="f-url" type="url" placeholder="https://"></label>
+<label>Summary<textarea id="f-sum" rows="3" maxlength="600"></textarea></label>
+<button class="pri">Add to my plan</button></form></div></dialog>
+<div id="say" role="status" hidden></div>
+<script src="standalone.js"></script><script src="data.js"></script><script src="app.js"></script></body></html>
